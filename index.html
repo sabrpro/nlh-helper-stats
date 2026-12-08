@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>saBr NLH HAX | Hand Probability Lab</title><style>
 :root{color-scheme:dark;--bg:#07131f;--bg2:#0c1d2f;--panel:#0f2235;--panel2:#132a42;--text:#eff8ff;--muted:#98adc2;--line:#26455f;--line2:#315676;--accent:#38d39f;--accent2:#4a89ff;--accent3:#8b5cf6;--danger:#ff5f77;--shadow:0 18px 48px rgba(0,0,0,.35);--slot:#0b1b2b;--slot2:#10253b;--chip:#0d2238;--ring:#20374f;--cardbg:#f7fbff;--cardstroke:#dde8f5;--paper:#07131f}
-*{box-sizing:border-box}html,body{min-height:100%}body{margin:0;background:radial-gradient(circle at top,#123151 0%,#091523 48%,#06111b 100%);color:var(--text);font:17px/1.45 Inter,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{min-height:100%}body{margin:0;background:#351b75;background:linear-gradient(65deg,#9e1a37 0%,#751844 24%,#411a72 50%,#2025a4 76%,#0630c6 100%);background-attachment:fixed;color:var(--text);font:17px/1.45 Inter,system-ui,sans-serif}
 main{max-width:1500px;margin:auto;padding:24px 26px 28px}header{margin-bottom:18px}small,.muted{color:var(--muted)}h1{font-size:clamp(30px,3.4vw,42px);line-height:1.08;margin:6px 0 4px}h2{font-size:23px;margin:0 0 14px}.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:850;letter-spacing:1.8px;text-transform:uppercase;color:#d9eeff;background:linear-gradient(135deg,#173654,#0f2740);border:1px solid var(--line2);border-radius:999px;padding:9px 14px;box-shadow:var(--shadow)}
 .layout{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(390px,1fr);gap:18px;align-items:stretch}.panel{background:linear-gradient(180deg,rgba(19,42,66,.97),rgba(15,34,53,.97));border:1px solid var(--line2);border-radius:20px;padding:20px;min-width:0;box-shadow:var(--shadow)}
 .known{display:flex;align-items:flex-start;gap:30px;flex-wrap:wrap}.known small{display:block;margin-bottom:8px;font-weight:800;font-size:15px;color:#cce3f8}.slots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.slot{width:66px;height:76px;border:2px dashed #4b6680;background:linear-gradient(180deg,var(--slot2),var(--slot));border-radius:13px;font-weight:850;font-size:25px;color:var(--text);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}.slot.filled{background:linear-gradient(180deg,#10253c,#0b1d2f);border:2px solid #5f7f9c}.slot.next{outline:3px solid var(--accent2);outline-offset:2px;box-shadow:0 0 0 4px rgba(74,137,255,.16)}.slot:disabled{cursor:default;opacity:1}.card.spades,.slot.spades{color:#ecf6ff}.card.hearts,.slot.hearts{color:#ff677f}.card.clubs,.slot.clubs{color:#4de9a0}.card.diamonds,.slot.diamonds{color:#61a8ff}
@@ -68,7 +68,24 @@ html[data-turbo="true"] .legend{margin-top:4px;font-size:11px}html[data-turbo="t
 @media(min-width:850px) and (max-width:1100px){html[data-turbo="true"] .layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}html[data-turbo="true"] main{max-width:none}html[data-turbo="true"] .suit-row{grid-template-columns:repeat(13,minmax(0,1fr))}}
 @media(max-width:700px){.preferences{gap:5px}.preferences select,.pref-toggle{padding:6px 7px}html[data-turbo="true"] .slot{width:43px;height:48px;font-size:18px}html[data-turbo="true"] .suit-row{grid-template-columns:repeat(7,minmax(0,1fr))}html[data-turbo="true"] .card{height:51px}html[data-turbo="true"] .result-title{font-size:11px}}
 @media print{.preferences{display:none!important}html[data-theme] body{background:white;color:#102132}html[data-theme] .panel,html[data-theme] .result{background:white;color:#102132;box-shadow:none}html[data-theme] :is(.note,.bottom,.result-title,.pct,.legend,.known small,.muted,.player-control){color:#22394d}html[data-theme] .slot.filled{background:white}html[data-theme] .slot.spades{color:#142233}html[data-theme] .slot.hearts{color:#b71d42}html[data-theme] .slot.clubs{color:#08703f}html[data-theme] .slot.diamonds{color:#1458b5}html[data-theme] .eyebrow{color:#7138b5;background:#f4eaff}}
-</style></head><body><main><header><div class="header-top"><div class="eyebrow">saBr NLH HAX</div><div class="preferences" role="group" aria-label="Display and feedback settings"><label for="theme">Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Auto</option></select></label><button type="button" class="pref-toggle" id="soundToggle" aria-pressed="false">Sound: Off</button><button type="button" class="pref-toggle" id="flashToggle" aria-pressed="true">Flash: On</button><button type="button" class="pref-toggle" id="turboToggle" aria-pressed="false" title="Compact layout (F shortcut)">Turbo: Off</button></div></div><h1>Hand Probability Lab</h1><div class="muted">Texas Hold'em · Exact final hand distribution · estimated pre-flop showdown equity</div></header><div class="layout"><section class="panel"><h2>1. Select known cards</h2><div class="known"><div><small>Your two hole cards</small><div class="slots" id="holes"></div></div><div><small>Community cards · flop, turn, river</small><div class="slots" id="board"></div></div></div><div class="instruction" id="instruction" aria-live="polite"></div><div class="shortcut-bar" id="shortcutBar" aria-live="polite">Quick keys: press rank then suit · A→S = A♠ · 9→A = 9♥ · T→D = 10♦ · W♣ A♥ S♠ D♦ · N = New hand · Backspace = Undo · F = Turbo.</div><div class="deck" id="deck" aria-label="Card picker"></div><div class="controls"><div class="actions"><button class="action" id="undo">Undo card ⌫</button><button class="action primary" id="reset">New hand N</button></div><p class="player-control"><label for="players">Players at table: </label><input id="players" type="number" inputmode="numeric" min="1" max="8" step="1" value="6" required aria-label="Players at table, 1 to 8 including yourself"></p></div><p class="note">Include yourself in the player count (1–8). This changes showdown equity, not final-hand probabilities. Fast entry: rank, then suit. Press Esc to cancel a pending rank.</p></section><section class="panel"><h2 class="results-heading"><span>2. Best hand by the river</span><span class="preflop-heading" id="equity" role="status" aria-live="polite">-- Pre-flop (6X): —</span></h2><div class="status" id="status" role="status" aria-live="polite">Choose two hole cards to begin.</div><div id="results" aria-label="Final hand probability charts"></div><div class="legend"><span>Rarest</span><span class="legend-scale" aria-hidden="true"></span><span>Most common</span></div><p class="note">Heading: estimated pre-flop showdown equity against random hands, assuming all players stay to showdown; split pots count proportionally. Uses 200,000 random deals. Charts: exact chance of finishing with each best five-card hand, independent of player count. Straight flush includes royal flush. Charts are sorted by probability (highest first); ties use strongest hand first. All nine probabilities sum to 100% before rounding. Gray 0% means impossible; a dash means not calculated.</p></section></div><div class="bottom">Teaching assumptions: fair shuffled 52-card deck; all unknown cards remain unobserved; no inference from folds or betting; equal shares in tied pots. Calculated locally, without accounts or internet. For play-money classroom demonstrations.</div></main>
+
+/* V12 revised: color-consistent slots, keyboard guide and strategy study. */
+.slot.filled.spades,html[data-theme="light"] .slot.filled.spades{color:#101820;background:linear-gradient(180deg,#fff,#edf6ff);border-color:#9badbf}
+.shortcut-bar{margin:10px 0 0;font-size:15px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:650;font-style:normal;line-height:1.6}
+#shortcutGuide .key-suit{display:inline-block;white-space:nowrap;padding:0 4px;border-radius:4px;background:#f7fbff;font-family:system-ui,sans-serif;font-weight:850;font-style:normal;line-height:1.35}
+.key-suit.spades{color:#111820}.key-suit.hearts{color:#b71d42}.key-suit.clubs{color:#08703f}.key-suit.diamonds{color:#1458b5}
+#shortcutFeedback{font:700 13px/1.4 system-ui,sans-serif;color:var(--accent);margin-top:4px}#shortcutFeedback[hidden]{display:none}
+.action.randomize{border-color:var(--accent2);color:var(--text)}
+.strategy{margin-top:15px;padding:13px;border:1px solid var(--line2);border-radius:12px;background:var(--slot);color:var(--text)}
+.strategy-head{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap}.strategy h3{font-size:18px;margin:0}.strategy-tag{font:650 11px/1.4 system-ui,sans-serif;color:var(--muted)}
+.strategy-inputs{display:flex;gap:10px;flex-wrap:wrap;margin:9px 0}.strategy-inputs label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}.strategy-inputs input{width:94px;min-height:32px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--text);font:600 14px system-ui,sans-serif;padding:5px 7px}.strategy-inputs input:focus-visible{outline:2px solid var(--accent2)}
+.strategy-metrics{display:flex;gap:15px;flex-wrap:wrap;font-size:13px;font-weight:750;color:var(--muted);font-variant-numeric:tabular-nums}
+.strategy-action{font-size:19px;font-weight:850;color:var(--text);margin:6px 0 2px}.strategy-action[data-tone="positive"]{color:var(--accent)}.strategy-action[data-tone="caution"]{color:var(--danger)}.strategy-action[data-tone="neutral"]{color:var(--accent2)}
+.strategy-reason{margin:3px 0;font-size:13px;line-height:1.45}.strategy .note{font-size:11px;margin-top:6px;color:var(--muted)}
+html[data-theme="light"] .strategy-action[data-tone="caution"]{color:#b71d42}
+html[data-turbo="true"] .shortcut-bar{font-size:14px;margin-top:6px}html[data-turbo="true"] .strategy{margin-top:7px;padding:8px}html[data-turbo="true"] .strategy h3{font-size:15px}html[data-turbo="true"] .strategy-action{font-size:16px}html[data-turbo="true"] .strategy-inputs{margin:4px 0}
+@media print{.strategy{background:#fff;color:#102132;border-color:#aabdd0}.strategy :is(.strategy-reason,.strategy-action,.strategy-tag,.strategy-metrics,.note){color:#22394d!important}.strategy-inputs input{background:#fff;color:#102132}.shortcut-bar{font-size:12px}.slot.filled.spades{background:#fff!important}}
+</style></head><body><main><header><div class="header-top"><div class="eyebrow">Hand Probability Lab</div><div class="preferences" role="group" aria-label="Display and feedback settings"><label for="theme">Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Auto</option></select></label><button type="button" class="pref-toggle" id="soundToggle" aria-pressed="false">Sound: Off</button><button type="button" class="pref-toggle" id="flashToggle" aria-pressed="true">Flash: On</button><button type="button" class="pref-toggle" id="turboToggle" aria-pressed="false" title="Compact layout (F shortcut)">Turbo: Off</button></div></div><h1>saBr NLH HAX</h1><div class="muted">Texas Hold'em · Exact final hand distribution · estimated showdown equity · strategy study</div></header><div class="layout"><section class="panel"><h2>1. Select known cards</h2><div class="known"><div><small>Your two hole cards</small><div class="slots" id="holes"></div></div><div><small>Community cards · flop, turn, river</small><div class="slots" id="board"></div></div></div><div class="instruction" id="instruction" aria-live="polite"></div><div class="deck" id="deck" aria-label="Card picker"></div><div class="controls"><div class="actions"><button class="action" id="undo">Undo card ⌫</button><button class="action primary" id="reset">New hand N</button><button class="action randomize" id="randomize" title="Deal seven distinct random cards">Randomize</button></div><p class="player-control"><label for="players">Players at table: </label><input id="players" type="number" inputmode="numeric" min="1" max="8" step="1" value="6" required aria-label="Players at table, 1 to 8 including yourself"></p></div><div class="shortcut-bar" id="shortcutBar"><div id="shortcutGuide" aria-label="Quick keys: press rank then suit. A then S is ace of spades; 9 then H is nine of hearts; T then D is ten of diamonds. C clubs, S spades, H hearts, D diamonds. N new hand, Backspace undo, F Turbo. Up and down change players."><span><strong>Quick keys:</strong> press rank then suit</span> · A→S = <span class="key-suit spades">A♠</span> · 9→H = <span class="key-suit hearts">9♥</span> · T→D = <span class="key-suit diamonds">10♦</span> · <span class="key-suit clubs">C♣</span> <span class="key-suit spades">S♠</span> <span class="key-suit hearts">H♥</span> <span class="key-suit diamonds">D♦</span> · N = New hand · Backspace = Undo · F = Turbo · ↑/↓ = Players.</div><div id="shortcutFeedback" aria-live="polite" hidden></div></div><p class="note">Include yourself in the player count (1–8). This changes showdown equity, not final-hand probabilities. Use ↑ to increase or ↓ to decrease players. Fast entry: rank, then suit. Press Esc to cancel a pending rank.</p><section class="strategy" aria-labelledby="strategyTitle"><div class="strategy-head"><h3 id="strategyTitle">3. GTO Recommendation</h3><span class="strategy-tag">Educational heuristic · not a solver</span></div><div class="strategy-inputs"><label>Current pot (incl. bet) <input id="pot" type="number" min="0" step="any" value="100" inputmode="decimal"></label><label>Amount to call <input id="call" type="number" min="0" step="any" value="0" inputmode="decimal"></label></div><div class="strategy-metrics"><span id="streetEquity">Current equity: —</span><span id="potOdds">Pot odds: —</span></div><div id="strategyAction" class="strategy-action" role="status" aria-live="polite">Select your two hole cards</div><p id="strategyReason" class="strategy-reason">Play-money study only. Enter the current pot (including any opposing bet) and the amount you owe.</p><p class="note">Equity uses 200,000 pre-flop samples or 50,000 post-flop samples. Assumes uniformly random opponents, no rake, and full equity realization. Raise/bet suggestions use conservative illustrative thresholds, not equilibrium frequencies. Call/fold compares equity to immediate pot odds as if no more betting occurred. Position, effective stacks, ranges, prior action, legal raises and future betting are not modeled. Check only if legal; no bet to call is not necessarily an unopened pot.</p></section></section><section class="panel"><h2 class="results-heading"><span>2. Best hand by the river</span><span class="preflop-heading" id="equity" role="status" aria-live="polite">-- Pre-flop (6X): —</span></h2><div class="status" id="status" role="status" aria-live="polite">Choose two hole cards to begin.</div><div id="results" aria-label="Final hand probability charts"></div><div class="legend"><span>Rarest</span><span class="legend-scale" aria-hidden="true"></span><span>Most common</span></div><p class="note">Heading: estimated pre-flop showdown equity against random hands, assuming all players stay to showdown; split pots count proportionally. Uses 200,000 random deals. Charts: exact chance of finishing with each best five-card hand, independent of player count. Straight flush includes royal flush. Charts are sorted by probability (highest first); ties use strongest hand first. All nine probabilities sum to 100% before rounding. Gray 0% means impossible; a dash means not calculated.</p></section></div><div class="bottom">Teaching assumptions: fair shuffled 52-card deck; all unknown cards remain unobserved; no inference from folds or betting; equal shares in tied pots. Calculated locally, without accounts or internet. For play-money classroom demonstrations.</div></main>
 <script id="equity-worker" type="text/plain">
 'use strict';
 // Scores compare the complete best five-card hand, including all kickers.
@@ -89,18 +106,21 @@ function evaluate(hand){rc.fill(0);sc.fill(0);sm.fill(0);let mask=0;for(let i=0;
  return top(mask,0);
 }
 const TRIALS=200000;
-function simulate(holes,players,trials=TRIALS){if(holes.length!==2||holes[0]===holes[1]||holes.some(c=>!Number.isInteger(c)||c<0||c>51)||!Number.isInteger(players)||players<2||players>10)throw Error('Invalid showdown inputs');
- const deck=Uint8Array.from(Array.from({length:52},(_,i)=>i).filter(c=>!holes.includes(c))),hand=new Uint8Array(7),swaps=new Uint8Array(23),draws=5+2*(players-1);let share=0,wins=0,ties=0;
+function simulate(holes,players,trials=TRIALS,board=[]){if(holes.length!==2||holes[0]===holes[1]||holes.some(c=>!Number.isInteger(c)||c<0||c>51)||!Number.isInteger(players)||players<2||players>10)throw Error('Invalid showdown inputs');
+ if(board.length>5||new Set([...holes,...board]).size!==holes.length+board.length||board.some(c=>!Number.isInteger(c)||c<0||c>51))throw Error('Invalid board');
+ const known=[...holes,...board],remaining=5-board.length;
+ const deck=Uint8Array.from(Array.from({length:52},(_,i)=>i).filter(c=>!known.includes(c))),hand=new Uint8Array(7),swaps=new Uint8Array(23),draws=remaining+2*(players-1);let share=0,wins=0,ties=0;
+ hand.set(board);
  for(let t=0;t<trials;t++){
-  for(let i=0;i<draws;i++){const j=i+Math.floor(Math.random()*(50-i));swaps[i]=j;const x=deck[i];deck[i]=deck[j];deck[j]=x;}
-  for(let i=0;i<5;i++)hand[i]=deck[i];hand[5]=holes[0];hand[6]=holes[1];const hero=evaluate(hand);let winners=1, beaten=false;
-  for(let i=5;i<draws;i+=2){hand[5]=deck[i];hand[6]=deck[i+1];const opp=evaluate(hand);if(opp>hero){beaten=true;break;}if(opp===hero)winners++;}
+  for(let i=0;i<draws;i++){const j=i+Math.floor(Math.random()*(deck.length-i));swaps[i]=j;const x=deck[i];deck[i]=deck[j];deck[j]=x;}
+  for(let i=0;i<remaining;i++)hand[board.length+i]=deck[i];hand[5]=holes[0];hand[6]=holes[1];const hero=evaluate(hand);let winners=1, beaten=false;
+  for(let i=remaining;i<draws;i+=2){hand[5]=deck[i];hand[6]=deck[i+1];const opp=evaluate(hand);if(opp>hero){beaten=true;break;}if(opp===hero)winners++;}
   if(!beaten){share+=1/winners;if(winners===1)wins++;else ties++;}
   for(let i=draws-1;i>=0;i--){const j=swaps[i],x=deck[i];deck[i]=deck[j];deck[j]=x;}
  }
  return {equity:100*share/trials,win:100*wins/trials,tie:100*ties/trials,trials};
 }
-self.onmessage=e=>{try{const {holes,players}=e.data;self.postMessage(simulate(holes,players));}catch(err){self.postMessage({error:err.message});}};
+self.onmessage=e=>{try{const {holes,players,board=[],trials=TRIALS}=e.data;self.postMessage(simulate(holes,players,trials,board));}catch(err){self.postMessage({error:err.message});}};
 </script>
 <script id="engine">
 const names=['High card','One pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush','Royal flush'];
@@ -141,7 +161,7 @@ applyPrefs();
 const fmt=n=>n.toLocaleString('en-US');
 const rankChars='23456789TJQKA';
 const suitSymbols=['♠','♥','♣','♦'];
-const suitKeys=['S','A','W','D'];
+const suitKeys=['S','H','C','D'];
 const suitNames=['spades','hearts','clubs','diamonds'];
 const prettyRank=r=>r==='T'?'10':r;
 const label=c=>prettyRank(rankChars[c%13])+suitSymbols[(c/13)|0];
@@ -149,18 +169,15 @@ const isRankKey=k=>rankChars.includes(k);
 const rankToIndex=k=>rankChars.indexOf(k);
 function cardFromKeys(rankKey,suitKey){return suitKeys.indexOf(suitKey)*13+rankToIndex(rankKey)}
 function setShortcutBar(message=''){
- const el=$('shortcutBar'); if(!el) return;
- let text='Quick keys: press rank then suit · A→S = A♠ · 9→A = 9♥ · T→D = 10♦ · W♣ A♥ S♠ D♦ · N = New hand · Backspace = Undo · F = Turbo.';
- if(selected.length>=7) text='All seven cards selected. Backspace = Undo · N = New hand · F = Turbo.';
- if(pendingRank) text='Rank selected: '+prettyRank(pendingRank)+'. Now press W (♣), A (♥), S (♠), or D (♦).';
- if(message) text=message+' '+text;
- el.textContent=text;
+ const el=$('shortcutFeedback');
+ const pending=pendingRank?'Rank selected: '+prettyRank(pendingRank)+'. Press C (♣), S (♠), H (♥), or D (♦).':'';
+ el.textContent=[message,pending].filter(Boolean).join(' ');el.hidden=!el.textContent;
 }
 function slot(i){
  const b=document.createElement('button');
  b.type='button';
  b.className='slot'+(i<selected.length?' filled':'')+(i===selected.length?' next':'');
- b.textContent=i<selected.length?label(selected[i]):(i<2?'?':i<5?'F'+(i-1):i===5?'T':'R');
+ b.textContent=i<selected.length?label(selected[i]):(i<2?'?':i<5?'F':i===5?'T':'R');
  b.disabled=i>=selected.length;
  b.setAttribute('aria-label',i<selected.length?'Remove '+label(selected[i])+' and later cards':'Empty card slot');
  if(i<selected.length)b.classList.add(suitNames[(selected[i]/13)|0]);
@@ -173,6 +190,7 @@ function addCard(card){
 }
 function render(){
  updateEquity();
+ updateStrategy();
  const token=++version;
  const key=selected.length>=2?selected.slice(0,2).sort((a,b)=>a-b).join(','):null;
  if(key!==baselineKey){baselineKey=key;baseline=null;}
@@ -208,7 +226,7 @@ function render(){
  setTimeout(()=>{
   if(token!==version)return;
   try{
-   if(!baseline)baseline=distribution(snapshot.slice(0,2));
+   if(snapshot.length===2&&!baseline)baseline=distribution(snapshot.slice(0,2));
    if(snapshot.length===3||snapshot.length===4){draw(null);$('status').textContent='Finish selecting the three flop cards to update the distribution.';return}
    const d=snapshot.length===2?baseline:distribution(snapshot);
    draw(d);
@@ -254,12 +272,12 @@ function updateEquity(){
  if(!valid){heading.textContent='-- Pre-flop: enter 1–8 players';return;}
  if(!key)return;
  if(players===1){heading.textContent=prefix+'100%';heading.title='Only one player: no opponents to beat; uncontested pot. No simulation needed.';return;}
- function show(r){heading.textContent=prefix+'≈'+r.equity.toFixed(1)+'%';heading.title='Estimated share of pot at showdown across '+fmt(r.trials)+' random deals. Outright win: '+r.win.toFixed(1)+'%; tied for best: '+r.tie.toFixed(1)+'%. Board cards do not change this pre-flop estimate.';}
+ function show(r){if(selected.length===2)acceptPreflopStrategy(key,r);heading.textContent=prefix+'≈'+r.equity.toFixed(1)+'%';heading.title='Estimated share of pot at showdown across '+fmt(r.trials)+' random deals. Outright win: '+r.win.toFixed(1)+'%; tied for best: '+r.tie.toFixed(1)+'%. Board cards do not change this pre-flop estimate.';}
  if(equityCache.has(key)){show(equityCache.get(key));return;}
  heading.textContent=prefix+'…';heading.title='Simulating random showdown deals';
  let w;
  function cleanup(){if(w)w.terminate();if(equityWorker===w){equityWorker=null;if(equityURL){URL.revokeObjectURL(equityURL);equityURL=null;}}}
- function fail(){cleanup();if(equityKey===key){heading.textContent=prefix+'Unavailable';heading.title='Showdown calculation unavailable. Change player count or reselect hole cards to retry.';}}
+ function fail(){cleanup();if(equityKey===key){heading.textContent=prefix+'Unavailable';heading.title='Showdown calculation unavailable. Change player count or reselect hole cards to retry.';if(studyKey===key&&selected.length===2)action('Equity unavailable','Change cards or player count to retry.','caution');}}
  try{
   equityURL=URL.createObjectURL(new Blob([$('equity-worker').textContent],{type:'text/javascript'}));
   w=new Worker(equityURL);equityWorker=w;
@@ -267,11 +285,62 @@ function updateEquity(){
   w.onerror=fail;w.postMessage({holes,players});
  }catch(e){if(equityURL){URL.revokeObjectURL(equityURL);equityURL=null;}fail();}
 }
-$('players').addEventListener('input',updateEquity);
-$('players').addEventListener('change',()=>{const input=$('players'); if(!input.validity.valid){const n=Number(input.value);input.value=String(input.value===''||!Number.isFinite(n)?6:Math.max(1,Math.min(8,Math.round(n))));}updateEquity();});
+let studyKey=null, studyResult=null, studyWorker=null, studyURL=null;
+const studyCache=new Map();
+function stopStudy(){if(studyWorker){studyWorker.terminate();studyWorker=null;}if(studyURL){URL.revokeObjectURL(studyURL);studyURL=null;}}
+function action(text,reason,tone=''){const a=$('strategyAction');a.textContent=text;a.dataset.tone=tone;$('strategyReason').textContent=reason;}
+function acceptPreflopStrategy(key,r){if(studyKey===key&&selected.length===2){studyResult=r;paintStrategy();}}
+function paintStrategy(){
+ const players=Number($('players').value),pot=Number($('pot').value),call=Number($('call').value);
+ const valid=[$('pot'),$('call')].every(i=>i.value!==''&&i.validity.valid&&Number.isFinite(Number(i.value)));
+ const odds=valid&&call>0&&pot>0&&pot>=call?call/(pot+call):null;
+ $('potOdds').textContent='Pot odds: '+(odds!==null?(100*odds).toFixed(1)+'%':valid&&call===0?'No call required':'—');
+ $('streetEquity').textContent='Current equity: '+(studyResult?(studyResult.trials?'≈':'')+studyResult.equity.toFixed(1)+'%':'—');
+ if(!Number.isInteger(players)||players<1||players>8)return action('Enter 1–8 players','Player count includes you.');
+ if(selected.length<2)return action('Select your two hole cards','Choose cards to begin the play-money study.');
+ if(players===1)return action('No action needed','No opponents remain; the pot is uncontested.','positive');
+ if(selected.length===3||selected.length===4)return action('Complete the flop','A betting decision is made only after all three flop cards are revealed.');
+ if(!valid||call>0&&(pot<=0||pot<call))return action('Check pot and call amounts','Enter nonnegative amounts. The current pot must include the opposing bet and be at least the call amount.','caution');
+ if(!studyResult)return action('Calculating current equity…','Sampling random opponent hands and unknown board cards.');
+ const equity=studyResult.equity/100, high=players===2?.68:players===3?.57:.50;
+ const pre=selected.length===2;
+ if(call>0){
+  const margin=equity-odds;
+  if(Math.abs(margin)<.01)return action('CALL / FOLD — close spot','Equity is within one percentage point of immediate pot odds. Sampling noise, ranges and future action can change the decision.','neutral');
+  if(margin<0)return action('FOLD — pot-odds model','Random-hand equity is below the immediate break-even threshold, assuming no further betting.','caution');
+  if(equity>=high)return action('CALL / consider RAISE','Equity clears the call threshold and the illustrative strong-hand threshold. Raise value and legality require ranges, stacks and betting context.','positive');
+  return action('CALL — pot-odds model','Random-hand equity exceeds the immediate break-even threshold. This assumes no further betting.','positive');
+ }
+ if(equity>=high)return action(pre?'Consider OPEN-RAISE':'Consider BET','Equity clears the illustrative strong-hand threshold of '+Math.round(high*100)+'%. This is a value-study candidate, not a solved action.','positive');
+ return action('CHECK if legal'+(pre?' / review opening range':''),'No outstanding call is entered. Checking is the conservative study default; actual opening, betting or bluffing strategy depends on position and ranges.','neutral');
+}
+function updateStrategy(){
+ const players=Number($('players').value),valid=$('players').validity.valid&&Number.isInteger(players)&&players>=1&&players<=8;
+ const snapshot=selected.slice(),holes=snapshot.slice(0,2).sort((a,b)=>a-b),board=snapshot.slice(2).sort((a,b)=>a-b);
+ const key=valid&&holes.length===2?(board.length?holes.join(',')+'|'+players+'|'+board.join(','):holes.join(',')+'|'+players):null;
+ if(key===studyKey&&key!==null){paintStrategy();return;}
+ stopStudy();studyKey=key;studyResult=null;
+ if(!key){paintStrategy();return;}
+ if(players===1){studyResult={equity:100,trials:0};paintStrategy();return;}
+ if(board.length===1||board.length===2){paintStrategy();return;}
+ if(!board.length){if(equityCache.has(key))studyResult=equityCache.get(key);paintStrategy();return;}
+ if(studyCache.has(key)){studyResult=studyCache.get(key);paintStrategy();return;}
+ paintStrategy();let worker,url;
+ const fail=()=>{if(studyKey!==key||studyWorker!==worker)return;stopStudy();action('Equity unavailable','Change cards or player count to retry.','caution');};
+ try{
+  url=URL.createObjectURL(new Blob([$('equity-worker').textContent],{type:'text/javascript'}));studyURL=url;worker=new Worker(url);studyWorker=worker;
+  worker.onmessage=e=>{if(studyKey!==key||studyWorker!==worker)return;const r=e.data;if(r.error||!Number.isFinite(r.equity)){fail();return;}stopStudy();studyResult=r;if(studyCache.size>=128)studyCache.delete(studyCache.keys().next().value);studyCache.set(key,r);paintStrategy();};
+  worker.onerror=fail;worker.postMessage({holes,board,players,trials:50000});
+ }catch(e){if(studyKey===key){stopStudy();action('Equity unavailable','Your browser may block local worker calculations.','caution');}}
+}
+for(const id of ['pot','call'])$(id).addEventListener('input',paintStrategy);
+function updatePlayerState(){updateEquity();updateStrategy();}
+$('players').addEventListener('input',updatePlayerState);
+$('players').addEventListener('change',()=>{const input=$('players'); if(!input.validity.valid){const n=Number(input.value);input.value=String(input.value===''||!Number.isFinite(n)?6:Math.max(1,Math.min(8,Math.round(n))));}updatePlayerState();});
 $('players').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
 document.addEventListener('keydown',e=>{
  const t=e.target;
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&(!t||t.id==='players'||!['INPUT','TEXTAREA','SELECT'].includes(t.tagName)&&!t.isContentEditable)){e.preventDefault();const input=$('players'),n=input.value!==''&&Number.isFinite(Number(input.value))?Number(input.value):6;input.value=String(Math.max(1,Math.min(8,Math.round(n)+(e.key==='ArrowUp'?1:-1))));updatePlayerState();return;}
  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing)return;
  const k=e.key.toUpperCase();
@@ -305,5 +374,6 @@ document.addEventListener('keydown',e=>{
 });
 $('undo').onclick=()=>{pendingRank='';selected.pop();render()};
 $('reset').onclick=()=>{pendingRank='';selected=[];render()};
+$('randomize').onclick=()=>{const deck=Array.from({length:52},(_,i)=>i);for(let i=0;i<7;i++){const j=i+Math.floor(Math.random()*(52-i));[deck[i],deck[j]]=[deck[j],deck[i]];}pendingRank='';selected=deck.slice(0,7);render();confirmCard();};
 render();
 </script></body></html>
