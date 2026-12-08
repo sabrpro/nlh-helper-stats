@@ -1,0 +1,309 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>saBr NLH HAX | Hand Probability Lab</title><style>
+:root{color-scheme:dark;--bg:#07131f;--bg2:#0c1d2f;--panel:#0f2235;--panel2:#132a42;--text:#eff8ff;--muted:#98adc2;--line:#26455f;--line2:#315676;--accent:#38d39f;--accent2:#4a89ff;--accent3:#8b5cf6;--danger:#ff5f77;--shadow:0 18px 48px rgba(0,0,0,.35);--slot:#0b1b2b;--slot2:#10253b;--chip:#0d2238;--ring:#20374f;--cardbg:#f7fbff;--cardstroke:#dde8f5;--paper:#07131f}
+*{box-sizing:border-box}html,body{min-height:100%}body{margin:0;background:radial-gradient(circle at top,#123151 0%,#091523 48%,#06111b 100%);color:var(--text);font:17px/1.45 Inter,system-ui,sans-serif}
+main{max-width:1500px;margin:auto;padding:24px 26px 28px}header{margin-bottom:18px}small,.muted{color:var(--muted)}h1{font-size:clamp(30px,3.4vw,42px);line-height:1.08;margin:6px 0 4px}h2{font-size:23px;margin:0 0 14px}.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:850;letter-spacing:1.8px;text-transform:uppercase;color:#d9eeff;background:linear-gradient(135deg,#173654,#0f2740);border:1px solid var(--line2);border-radius:999px;padding:9px 14px;box-shadow:var(--shadow)}
+.layout{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(390px,1fr);gap:18px;align-items:stretch}.panel{background:linear-gradient(180deg,rgba(19,42,66,.97),rgba(15,34,53,.97));border:1px solid var(--line2);border-radius:20px;padding:20px;min-width:0;box-shadow:var(--shadow)}
+.known{display:flex;align-items:flex-start;gap:30px;flex-wrap:wrap}.known small{display:block;margin-bottom:8px;font-weight:800;font-size:15px;color:#cce3f8}.slots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.slot{width:66px;height:76px;border:2px dashed #4b6680;background:linear-gradient(180deg,var(--slot2),var(--slot));border-radius:13px;font-weight:850;font-size:25px;color:var(--text);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}.slot.filled{background:linear-gradient(180deg,#10253c,#0b1d2f);border:2px solid #5f7f9c}.slot.next{outline:3px solid var(--accent2);outline-offset:2px;box-shadow:0 0 0 4px rgba(74,137,255,.16)}.slot:disabled{cursor:default;opacity:1}.card.spades,.slot.spades{color:#ecf6ff}.card.hearts,.slot.hearts{color:#ff677f}.card.clubs,.slot.clubs{color:#4de9a0}.card.diamonds,.slot.diamonds{color:#61a8ff}
+.deck{display:grid;gap:8px;margin:12px 0 16px}.suit-row{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px}.card{height:77px;padding:0;border:2px solid var(--cardstroke);border-radius:12px;background:linear-gradient(180deg,#ffffff,#edf6ff);color:#09131e;font:850 22px/1.02 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}.card span{display:block;font-size:27px;line-height:1}.card:disabled{opacity:.28;cursor:default;background:linear-gradient(180deg,#bac9d8,#a9b6c3);border-color:#9aa9b8}.card:not(:disabled):hover,.slot.filled:hover{transform:translateY(-1px);border-color:#8bbcff;box-shadow:0 10px 20px rgba(74,137,255,.25)}.card:not(:disabled):active{transform:translateY(0);box-shadow:0 4px 10px rgba(0,0,0,.22)}button,select{font:inherit}button:focus-visible,select:focus-visible{outline:3px solid #7ab4ff;outline-offset:3px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.action{border:1px solid var(--line2);border-radius:11px;padding:10px 16px;background:linear-gradient(180deg,#17344f,#10283f);color:var(--text);cursor:pointer;font-weight:800;box-shadow:0 8px 18px rgba(0,0,0,.18)}.action.primary{background:linear-gradient(135deg,var(--accent),#1ab382);color:#05261e;border-color:#59ebb6}.action:disabled{opacity:.45;cursor:default}select{border:1px solid var(--line2);padding:8px 12px;border-radius:10px;background:#0d2236;color:var(--text);font-weight:700}.controls{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.player-control{margin:0;font-size:16px;font-weight:750;color:#d8e9f8}.note{font-size:12px;color:#d1e2f3;margin:10px 0 0;font-weight:800;letter-spacing:.1px}.instruction{font-size:16px;font-weight:850;color:#effaff;padding:10px 12px;background:linear-gradient(135deg,rgba(56,211,159,.18),rgba(74,137,255,.15));border:1px solid rgba(105,197,255,.28);border-radius:11px;margin:5px 0 8px}.shortcut-bar{font-size:13px;font-weight:800;color:#d8e9f8;padding:10px 12px;background:linear-gradient(180deg,#0d2236,#0b1b2b);border:1px solid var(--line);border-radius:11px;margin:0 0 8px}.status{background:linear-gradient(180deg,#10263c,#0d2237);border:2px solid #274864;border-radius:12px;padding:13px 15px;margin:0 0 14px;font-size:15px;min-height:48px;color:#eaf5ff}
+#results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.result{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:11px 6px 12px;border:2px solid #24445f;border-radius:16px;min-width:0;background:linear-gradient(180deg,#0f2235,#0b1b2b);margin:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}.result-title{font-size:15px;font-weight:850;text-align:center;line-height:1.15;min-height:18px;padding:2px;color:#f4fbff}.donut{width:min(100%,102px);aspect-ratio:1;position:relative;display:grid;place-items:center;margin:2px}.donut svg{display:block;width:100%;height:100%}.pct{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(13px,1.25vw,17px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.4px;color:#eff8ff;padding:2px}.legend{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:12px;color:#d1e4f4;padding:2px;font-weight:800}.legend-scale{width:108px;height:10px;border-radius:999px;border:2px solid #2d4f6f;background:linear-gradient(90deg,#8b5cf6,#4a89ff,#2dd4bf,#38d39f)}.bottom{margin-top:14px;font-size:12px;color:#d6e6f7;font-weight:900;letter-spacing:.15px}.results-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.preflop-heading{font-size:14px;font-weight:850;color:#d7e8f9;font-variant-numeric:tabular-nums;white-space:nowrap;background:linear-gradient(180deg,#10253b,#0b1b2b);border:1px solid #26455f;padding:7px 10px;border-radius:999px}.results-heading span:first-child{display:inline-flex;align-items:center;gap:8px}.results-heading span:first-child::before{content:'◉';color:var(--accent2);font-size:.8em;filter:drop-shadow(0 0 8px rgba(74,137,255,.55))}
+@media(min-width:1100px) and (max-height:820px){main{padding-top:14px;padding-bottom:14px}header{margin-bottom:12px}.panel{padding:16px}.card{height:70px;font-size:20px}.card span{font-size:24px}.donut{width:min(100%,88px)}.result{padding:8px 5px 9px}.slot{height:68px}.bottom{margin-top:10px}}
+@media(max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}main{max-width:920px}.donut{width:110px}.pct{font-size:16px}.card{height:77px}}
+@media(max-width:700px){main{padding:14px 12px}.panel{padding:14px}.known{gap:10px 20px}.slot{width:54px;height:62px;font-size:21px}.suit-row{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.card{height:62px;font-size:18px}.card span{font-size:22px}.donut{width:min(100%,84px)}.pct{font-size:13px}.result-title{font-size:12px}.controls{justify-content:flex-start}.result{margin:2px;padding:8px 4px 9px}.preflop-heading{font-size:12px}}
+@page{size:A4 landscape;margin:9mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:white;color:#0d2033}main{max-width:none;padding:0}header{margin-bottom:10px}.layout{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}.panel{padding:12px;break-inside:avoid;background:#ffffff;border-color:#cfdbe7;box-shadow:none}.eyebrow{background:#f0f6ff;color:#0f2740;border-color:#cddceb;box-shadow:none}small,.muted,.player-control,.note,.bottom,.preflop-heading{color:#22394d}h1{font-size:28px}.known{gap:14px}.slot{width:44px;height:52px;font-size:18px;background:#ffffff;color:#0f2030;border-color:#99aabc}.card{height:51px;font-size:16px}.card span{font-size:19px}.suit-row{grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}.deck{gap:4px;margin:7px 0 10px}.donut{width:79px}.pct{font-size:13px;color:#102132}.result{padding:6px 4px;gap:4px;border-width:2px;margin:2px;background:#ffffff}.result-title{font-size:11px;color:#0e2234}.status{min-height:0;padding:8px 9px;border-width:2px;background:#eef6ff;color:#0d2235}.legend{font-size:10px;color:#27455f}.legend-scale{border-color:#bbcad9}.controls{gap:5px}.action{padding:5px 9px;background:#f3f8ff;color:#0f2030;box-shadow:none}.player-control{font-size:12px}.shortcut-bar,.instruction{background:#eef6ff;color:#15314a;border-color:#cfe0ef}.preflop-heading{background:#f7fbff;border-color:#ccdae8}.bottom{margin-top:8px}}
+
+/* V11: high contrast deck, requested wordmark, accessible numeric player field. */
+.eyebrow{font-family:"Comic Sans MS","Comic Sans",cursive;font-weight:400;text-transform:none;color:#d0a5ff;font-size:16px}
+.card.spades{color:#142233}.card.hearts{color:#b71d42}.card.clubs{color:#08703f}.card.diamonds{color:#1458b5}
+.slot.spades{color:#f3f8ff}.slot.hearts{color:#ff8296}.slot.clubs{color:#55e9a5}.slot.diamonds{color:#81b9ff}
+.card:disabled{opacity:.48;background:#63758a;border-color:#7f91a4}.card:disabled.spades{color:#091522}
+.note,.bottom{font-weight:400;line-height:1.5;color:#d1e2f3;letter-spacing:0}
+.player-control{font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#players{width:76px;min-height:44px;padding:7px 8px 7px 12px;font:750 20px/1.2 system-ui,sans-serif;color:var(--text);background:#0d2236;border:1px solid #517493;border-radius:10px;color-scheme:dark}
+#players:focus-visible{outline:3px solid #7ab4ff;outline-offset:3px}#players:invalid{border-color:#ff8296}
+@media print{.eyebrow{color:#7138a9}.note,.bottom{color:#22394d}.player-control{font-size:12px}#players{color:#102132;background:#fff;color-scheme:light;font-size:12px;min-height:0;width:48px;padding:4px}.slot.filled{background:#fff}.slot.spades{color:#142233}.slot.hearts{color:#b71d42}.slot.clubs{color:#08703f}.slot.diamonds{color:#1458b5}}
+
+/* V12 preferences and compact mode */
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.preferences{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.preferences label{display:flex;align-items:center;gap:6px;color:var(--text);font-weight:650}
+.preferences select,.pref-toggle{font:650 13px/1.25 system-ui,sans-serif;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:9px;padding:8px 10px;min-height:36px;cursor:pointer}
+.pref-toggle[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pref-toggle:focus-visible,.preferences select:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+:root{--chart-track:#20374f;--feedback:#38d39f}
+html[data-theme="light"]{color-scheme:light;--bg:#edf2fa;--bg2:#e4edf9;--panel:#fff;--panel2:#f5f8ff;--text:#142238;--muted:#475c76;--line:#c7d4e4;--line2:#9fb3cf;--accent:#087a58;--accent2:#2563c9;--accent3:#7138b5;--slot:#eef3fa;--slot2:#fff;--chart-track:#dce4ef;--feedback:#087a58;--shadow:0 8px 24px #1b35521a}
+html[data-theme="light"] body{background:radial-gradient(circle at top,#e0eaff,#f4f7fb 65%,#e9eff7)}
+html[data-theme="light"] .panel{background:linear-gradient(180deg,#fff,#f6f9fd)}
+html[data-theme="light"] .eyebrow{background:#f4eaff;color:#7138b5;border-color:#c7a7ed;box-shadow:none}
+html[data-theme="light"] :is(.known small,.player-control,.note,.bottom,.legend,.result-title,.pct){color:#263c56}
+html[data-theme="light"] :is(.slot,.slot.filled){background:#fff;border-color:#849ab6;color:#142238}
+html[data-theme="light"] .slot.spades{color:#142233}html[data-theme="light"] .slot.hearts{color:#b71d42}html[data-theme="light"] .slot.clubs{color:#08703f}html[data-theme="light"] .slot.diamonds{color:#1458b5}
+html[data-theme="light"] :is(.status,.shortcut-bar,.preflop-heading,.result,.action){background:#f1f6fc;color:#162d48;border-color:#b5c8de;box-shadow:none}
+html[data-theme="light"] .instruction{background:#e5f5ef;color:#14553f;border-color:#a7d6c8}
+html[data-theme="light"] .action.primary{background:#087a58;color:white;border-color:#087a58}
+html[data-theme="light"] #players{background:#fff;color:#142238;color-scheme:light;border-color:#849ab6}
+html[data-theme="light"] .legend-scale{border-color:#b5c8de}
+html[data-theme="light"] .card:disabled{background:#c5d0de;border-color:#9fadc0}
+/* One brief local confirmation; no repeated or full-screen flashing. */
+.slot.feedback-pulse{animation:confirm-card .24s ease-out both}
+@keyframes confirm-card{0%{box-shadow:0 0 0 3px var(--feedback),0 0 12px var(--feedback);border-color:var(--feedback)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}}
+@media(prefers-reduced-motion:reduce){.slot.feedback-pulse{animation:none;outline:2px solid var(--feedback);outline-offset:2px}.card:not(:disabled):hover{transform:none}}
+/* Compact layout: same deck, same nine charts, same calculation engines. */
+html[data-turbo="true"] main{max-width:1500px;padding:10px 14px 12px}
+html[data-turbo="true"] header{margin-bottom:8px}
+html[data-turbo="true"] h1{font-size:27px;margin:3px 0}html[data-turbo="true"] header .muted{font-size:13px}
+html[data-turbo="true"] .eyebrow{padding:5px 10px;font-size:14px;box-shadow:none}
+html[data-turbo="true"] .layout{gap:10px;align-items:start}
+html[data-turbo="true"] .panel{padding:10px;border-radius:13px}
+html[data-turbo="true"] h2{font-size:18px;margin-bottom:7px}
+html[data-turbo="true"] .known{gap:8px 18px}html[data-turbo="true"] .known small{font-size:13px;margin-bottom:4px}
+html[data-turbo="true"] .slots{gap:5px;margin-bottom:5px}html[data-turbo="true"] .slot{width:50px;height:52px;font-size:20px;border-radius:8px}
+html[data-turbo="true"] .instruction,html[data-turbo="true"] .shortcut-bar{padding:6px 8px;margin:3px 0;font-size:13px;border-radius:7px}
+html[data-turbo="true"] .deck{gap:4px;margin:6px 0 8px}html[data-turbo="true"] .suit-row{gap:4px}
+html[data-turbo="true"] .card{height:55px;font-size:18px;border-radius:7px;gap:1px;box-shadow:none}html[data-turbo="true"] .card span{font-size:23px}
+html[data-turbo="true"] .action{padding:6px 10px;font-size:14px;box-shadow:none}html[data-turbo="true"] .player-control{font-size:14px}html[data-turbo="true"] #players{min-height:34px;font-size:17px;width:65px;padding:4px 6px}
+html[data-turbo="true"] .preflop-heading{font-size:13px;padding:4px 7px}html[data-turbo="true"] .status{font-size:13px;padding:7px 9px;min-height:0;margin-bottom:6px}
+html[data-turbo="true"] #results{gap:5px}html[data-turbo="true"] .result{padding:4px 3px;gap:2px;margin:0;border-radius:9px}html[data-turbo="true"] .donut{width:min(100%,76px);margin:0}html[data-turbo="true"] .result-title{font-size:13px;min-height:0}html[data-turbo="true"] .pct{font-size:15px}
+html[data-turbo="true"] .legend{margin-top:4px;font-size:11px}html[data-turbo="true"] .note,html[data-turbo="true"] .bottom{font-size:11px;line-height:1.4;margin-top:5px}
+@media(min-width:850px) and (max-width:1100px){html[data-turbo="true"] .layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}html[data-turbo="true"] main{max-width:none}html[data-turbo="true"] .suit-row{grid-template-columns:repeat(13,minmax(0,1fr))}}
+@media(max-width:700px){.preferences{gap:5px}.preferences select,.pref-toggle{padding:6px 7px}html[data-turbo="true"] .slot{width:43px;height:48px;font-size:18px}html[data-turbo="true"] .suit-row{grid-template-columns:repeat(7,minmax(0,1fr))}html[data-turbo="true"] .card{height:51px}html[data-turbo="true"] .result-title{font-size:11px}}
+@media print{.preferences{display:none!important}html[data-theme] body{background:white;color:#102132}html[data-theme] .panel,html[data-theme] .result{background:white;color:#102132;box-shadow:none}html[data-theme] :is(.note,.bottom,.result-title,.pct,.legend,.known small,.muted,.player-control){color:#22394d}html[data-theme] .slot.filled{background:white}html[data-theme] .slot.spades{color:#142233}html[data-theme] .slot.hearts{color:#b71d42}html[data-theme] .slot.clubs{color:#08703f}html[data-theme] .slot.diamonds{color:#1458b5}html[data-theme] .eyebrow{color:#7138b5;background:#f4eaff}}
+</style></head><body><main><header><div class="header-top"><div class="eyebrow">saBr NLH HAX</div><div class="preferences" role="group" aria-label="Display and feedback settings"><label for="theme">Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Auto</option></select></label><button type="button" class="pref-toggle" id="soundToggle" aria-pressed="false">Sound: Off</button><button type="button" class="pref-toggle" id="flashToggle" aria-pressed="true">Flash: On</button><button type="button" class="pref-toggle" id="turboToggle" aria-pressed="false" title="Compact layout (F shortcut)">Turbo: Off</button></div></div><h1>Hand Probability Lab</h1><div class="muted">Texas Hold'em · Exact final hand distribution · estimated pre-flop showdown equity</div></header><div class="layout"><section class="panel"><h2>1. Select known cards</h2><div class="known"><div><small>Your two hole cards</small><div class="slots" id="holes"></div></div><div><small>Community cards · flop, turn, river</small><div class="slots" id="board"></div></div></div><div class="instruction" id="instruction" aria-live="polite"></div><div class="shortcut-bar" id="shortcutBar" aria-live="polite">Quick keys: press rank then suit · A→S = A♠ · 9→A = 9♥ · T→D = 10♦ · W♣ A♥ S♠ D♦ · N = New hand · Backspace = Undo · F = Turbo.</div><div class="deck" id="deck" aria-label="Card picker"></div><div class="controls"><div class="actions"><button class="action" id="undo">Undo card ⌫</button><button class="action primary" id="reset">New hand N</button></div><p class="player-control"><label for="players">Players at table: </label><input id="players" type="number" inputmode="numeric" min="1" max="8" step="1" value="6" required aria-label="Players at table, 1 to 8 including yourself"></p></div><p class="note">Include yourself in the player count (1–8). This changes showdown equity, not final-hand probabilities. Fast entry: rank, then suit. Press Esc to cancel a pending rank.</p></section><section class="panel"><h2 class="results-heading"><span>2. Best hand by the river</span><span class="preflop-heading" id="equity" role="status" aria-live="polite">-- Pre-flop (6X): —</span></h2><div class="status" id="status" role="status" aria-live="polite">Choose two hole cards to begin.</div><div id="results" aria-label="Final hand probability charts"></div><div class="legend"><span>Rarest</span><span class="legend-scale" aria-hidden="true"></span><span>Most common</span></div><p class="note">Heading: estimated pre-flop showdown equity against random hands, assuming all players stay to showdown; split pots count proportionally. Uses 200,000 random deals. Charts: exact chance of finishing with each best five-card hand, independent of player count. Straight flush includes royal flush. Charts are sorted by probability (highest first); ties use strongest hand first. All nine probabilities sum to 100% before rounding. Gray 0% means impossible; a dash means not calculated.</p></section></div><div class="bottom">Teaching assumptions: fair shuffled 52-card deck; all unknown cards remain unobserved; no inference from folds or betting; equal shares in tied pots. Calculated locally, without accounts or internet. For play-money classroom demonstrations.</div></main>
+<script id="equity-worker" type="text/plain">
+'use strict';
+// Scores compare the complete best five-card hand, including all kickers.
+const rc=new Uint8Array(15), sc=new Uint8Array(4), sm=new Uint16Array(4);
+function straightHigh(m){for(let r=14;r>=6;r--)if((m&(31<<(r-4)))===(31<<(r-4)))return r;return (m&0x403c)===0x403c?5:0;}
+function score(cat,a=0,b=0,c=0,d=0,e=0){return (((((cat*15+a)*15+b)*15+c)*15+d)*15+e);}
+function top(m,cat){let v=cat,n=0;for(let r=14;r>=2&&n<5;r--)if(m&(1<<r)){v=v*15+r;n++;}while(n++<5)v*=15;return v;}
+function evaluate(hand){rc.fill(0);sc.fill(0);sm.fill(0);let mask=0;for(let i=0;i<hand.length;i++){const c=hand[i],r=c%13+2,s=(c/13)|0;rc[r]++;sc[s]++;sm[s]|=1<<r;mask|=1<<r;}
+ let flushMask=0;for(let s=0;s<4;s++)if(sc[s]>=5){flushMask=sm[s];const h=straightHigh(flushMask);if(h)return score(8,h);}
+ let four=0,t1=0,t2=0,p1=0,p2=0;for(let r=14;r>=2;r--){switch(rc[r]){case 4:four=r;break;case 3:if(!t1)t1=r;else t2=r;break;case 2:if(!p1)p1=r;else if(!p2)p2=r;break;}}
+ if(four){for(let r=14;r>=2;r--)if(r!==four&&rc[r])return score(7,four,r);}
+ if(t1&&(t2||p1))return score(6,t1,Math.max(t2,p1));
+ if(flushMask)return top(flushMask,5);
+ const h=straightHigh(mask);if(h)return score(4,h);
+ if(t1){let a=0;for(let r=14;r>=2;r--)if(r!==t1&&rc[r]){if(!a)a=r;else return score(3,t1,a,r);}}
+ if(p2){for(let r=14;r>=2;r--)if(r!==p1&&r!==p2&&rc[r])return score(2,p1,p2,r);}
+ if(p1){let a=0,b=0;for(let r=14;r>=2;r--)if(r!==p1&&rc[r]){if(!a)a=r;else if(!b)b=r;else return score(1,p1,a,b,r);}}
+ return top(mask,0);
+}
+const TRIALS=200000;
+function simulate(holes,players,trials=TRIALS){if(holes.length!==2||holes[0]===holes[1]||holes.some(c=>!Number.isInteger(c)||c<0||c>51)||!Number.isInteger(players)||players<2||players>10)throw Error('Invalid showdown inputs');
+ const deck=Uint8Array.from(Array.from({length:52},(_,i)=>i).filter(c=>!holes.includes(c))),hand=new Uint8Array(7),swaps=new Uint8Array(23),draws=5+2*(players-1);let share=0,wins=0,ties=0;
+ for(let t=0;t<trials;t++){
+  for(let i=0;i<draws;i++){const j=i+Math.floor(Math.random()*(50-i));swaps[i]=j;const x=deck[i];deck[i]=deck[j];deck[j]=x;}
+  for(let i=0;i<5;i++)hand[i]=deck[i];hand[5]=holes[0];hand[6]=holes[1];const hero=evaluate(hand);let winners=1, beaten=false;
+  for(let i=5;i<draws;i+=2){hand[5]=deck[i];hand[6]=deck[i+1];const opp=evaluate(hand);if(opp>hero){beaten=true;break;}if(opp===hero)winners++;}
+  if(!beaten){share+=1/winners;if(winners===1)wins++;else ties++;}
+  for(let i=draws-1;i>=0;i--){const j=swaps[i],x=deck[i];deck[i]=deck[j];deck[j]=x;}
+ }
+ return {equity:100*share/trials,win:100*wins/trials,tie:100*ties/trials,trials};
+}
+self.onmessage=e=>{try{const {holes,players}=e.data;self.postMessage(simulate(holes,players));}catch(err){self.postMessage({error:err.message});}};
+</script>
+<script id="engine">
+const names=['High card','One pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush','Royal flush'];
+const ranks='23456789TJQKA', suits=['♠','♥','♣','♦'];
+const rankCounts=new Uint8Array(13), suitCounts=new Uint8Array(4), suitMasks=new Uint16Array(4);
+function straight(mask){return ((mask & 0x100f)===0x100f)||((mask&(mask>>1)&(mask>>2)&(mask>>3)&(mask>>4))!==0)}
+function classify(cards){rankCounts.fill(0);suitCounts.fill(0);suitMasks.fill(0);let mask=0;for(let i=0;i<cards.length;i++){const c=cards[i],r=c%13,s=(c/13)|0,b=1<<r;rankCounts[r]++;suitCounts[s]++;suitMasks[s]|=b;mask|=b}let flush=false;for(let s=0;s<4;s++){if(suitCounts[s]>=5){flush=true;const m=suitMasks[s];if((m&0x1f00)===0x1f00)return 9;if(straight(m))return 8}}let pairs=0,trips=0;for(let r=0;r<13;r++){const n=rankCounts[r];if(n===4)return 7;if(n===3)trips++;else if(n===2)pairs++}if(trips&&(pairs||trips>1))return 6;if(flush)return 5;if(straight(mask))return 4;if(trips)return 3;if(pairs>=2)return 2;if(pairs)return 1;return 0}
+function distribution(known){if(known.length<2||known.length>7||new Set(known).size!==known.length||known.some(c=>!Number.isInteger(c)||c<0||c>51))throw Error('Invalid cards');const deck=Array.from({length:52},(_,i)=>i).filter(c=>!known.includes(c));const hand=new Uint8Array(7);hand.set(known);const counts=Array(10).fill(0);let total=0;function visit(depth,start){if(depth===7){counts[classify(hand)]++;total++;return}const end=deck.length-(7-depth);for(let i=start;i<=end;i++){hand[depth]=deck[i];visit(depth+1,i+1)}}visit(known.length,0);return {counts,total}}
+</script><script>
+const $=id=>document.getElementById(id);
+let selected=[],version=0,baselineKey=null,baseline=null,pendingRank='',equityKey=null,equityWorker=null,equityURL=null;
+const equityCache=new Map();
+const prefs={theme:'dark',sound:false,flash:true,turbo:false};
+try{const saved=JSON.parse(localStorage.getItem('sabr-nlh-preferences-v12')||'{}');if(['dark','light','auto'].includes(saved.theme))prefs.theme=saved.theme;for(const k of ['sound','flash','turbo'])if(typeof saved[k]==='boolean')prefs[k]=saved[k];}catch{}
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+function applyPrefs(){
+ document.documentElement.dataset.theme=prefs.theme==='auto'?(systemTheme.matches?'dark':'light'):prefs.theme;
+ document.documentElement.dataset.turbo=String(prefs.turbo);
+ $('theme').value=prefs.theme;
+ for(const k of ['sound','flash','turbo']){const b=$(k+'Toggle');b.setAttribute('aria-pressed',String(prefs[k]));b.textContent=k[0].toUpperCase()+k.slice(1)+': '+(prefs[k]?'On':'Off');}
+ try{localStorage.setItem('sabr-nlh-preferences-v12',JSON.stringify(prefs));}catch{}
+}
+let audioContext=null;
+function playConfirmation(){
+ if(!prefs.sound)return;
+ try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audioContext=audioContext||new Audio();const ctx=audioContext;
+ const play=()=>{if(!prefs.sound)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(650,t);o.frequency.exponentialRampToValueAtTime(880,t+.065);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.085);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.09);};
+ if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();}catch{}
+}
+function confirmCard(){
+ playConfirmation();if(!prefs.flash)return;
+ const i=selected.length-1,el=i<2?$('holes').children[i]:$('board').children[i-2];if(!el)return;el.classList.add('feedback-pulse');setTimeout(()=>el.classList.remove('feedback-pulse'),300);
+}
+$('theme').addEventListener('change',e=>{prefs.theme=e.target.value;applyPrefs();});
+for(const k of ['sound','flash','turbo'])$(k+'Toggle').addEventListener('click',()=>{prefs[k]=!prefs[k];applyPrefs();if(k==='sound'&&prefs.sound)playConfirmation();});
+if(systemTheme.addEventListener)systemTheme.addEventListener('change',()=>{if(prefs.theme==='auto')applyPrefs();});else if(systemTheme.addListener)systemTheme.addListener(()=>{if(prefs.theme==='auto')applyPrefs();});
+applyPrefs();
+const fmt=n=>n.toLocaleString('en-US');
+const rankChars='23456789TJQKA';
+const suitSymbols=['♠','♥','♣','♦'];
+const suitKeys=['S','A','W','D'];
+const suitNames=['spades','hearts','clubs','diamonds'];
+const prettyRank=r=>r==='T'?'10':r;
+const label=c=>prettyRank(rankChars[c%13])+suitSymbols[(c/13)|0];
+const isRankKey=k=>rankChars.includes(k);
+const rankToIndex=k=>rankChars.indexOf(k);
+function cardFromKeys(rankKey,suitKey){return suitKeys.indexOf(suitKey)*13+rankToIndex(rankKey)}
+function setShortcutBar(message=''){
+ const el=$('shortcutBar'); if(!el) return;
+ let text='Quick keys: press rank then suit · A→S = A♠ · 9→A = 9♥ · T→D = 10♦ · W♣ A♥ S♠ D♦ · N = New hand · Backspace = Undo · F = Turbo.';
+ if(selected.length>=7) text='All seven cards selected. Backspace = Undo · N = New hand · F = Turbo.';
+ if(pendingRank) text='Rank selected: '+prettyRank(pendingRank)+'. Now press W (♣), A (♥), S (♠), or D (♦).';
+ if(message) text=message+' '+text;
+ el.textContent=text;
+}
+function slot(i){
+ const b=document.createElement('button');
+ b.type='button';
+ b.className='slot'+(i<selected.length?' filled':'')+(i===selected.length?' next':'');
+ b.textContent=i<selected.length?label(selected[i]):(i<2?'?':i<5?'F'+(i-1):i===5?'T':'R');
+ b.disabled=i>=selected.length;
+ b.setAttribute('aria-label',i<selected.length?'Remove '+label(selected[i])+' and later cards':'Empty card slot');
+ if(i<selected.length)b.classList.add(suitNames[(selected[i]/13)|0]);
+ b.onclick=()=>{pendingRank='';selected=selected.slice(0,i);render()};
+ return b;
+}
+function addCard(card){
+ if(selected.length===7||selected.includes(card)) return false;
+ selected.push(card); pendingRank=''; render(); confirmCard(); return true;
+}
+function render(){
+ updateEquity();
+ const token=++version;
+ const key=selected.length>=2?selected.slice(0,2).sort((a,b)=>a-b).join(','):null;
+ if(key!==baselineKey){baselineKey=key;baseline=null;}
+ $('holes').replaceChildren(slot(0),slot(1));
+ $('board').replaceChildren(...[2,3,4,5,6].map(slot));
+ $('deck').replaceChildren();
+ for(let s=0;s<4;s++){
+  const group=document.createElement('div');
+  group.className='suit-row';
+  group.setAttribute('role','group');
+  group.setAttribute('aria-label',suitNames[s]);
+  for(let r=12;r>=0;r--){
+   const c=s*13+r,b=document.createElement('button');
+   b.type='button';
+   b.className='card '+suitNames[s];
+   const rankText=rankChars[r]==='T'?'10':rankChars[r];
+   b.innerHTML=rankText+'<span>'+suitSymbols[s]+'</span>';
+   b.setAttribute('aria-label',rankText+' of '+suitNames[s]);
+   b.title='Shortcut: '+(rankChars[r]==='T'?'T':rankChars[r])+' then '+suitKeys[s];
+   b.disabled=selected.includes(c)||selected.length===7;
+   b.onclick=()=>{pendingRank='';addCard(c)};
+   group.append(b);
+  }
+  $('deck').append(group);
+ }
+ $('undo').disabled=!selected.length;
+ $('instruction').textContent=selected.length<2?'Next: choose hole card '+(selected.length+1)+' — click or use the keyboard shortcuts.':selected.length<5?'Next: select flop card '+(selected.length-1)+'.':selected.length===5?'Next: select the turn.':selected.length===6?'Next: select the river.':'All cards revealed.';
+ setShortcutBar();
+ draw(null);
+ if(selected.length<2){$('status').textContent='Choose two hole cards to begin.';return}
+ $('status').textContent='Counting all possible remaining boards…';
+ const snapshot=selected.slice();
+ setTimeout(()=>{
+  if(token!==version)return;
+  try{
+   if(!baseline)baseline=distribution(snapshot.slice(0,2));
+   if(snapshot.length===3||snapshot.length===4){draw(null);$('status').textContent='Finish selecting the three flop cards to update the distribution.';return}
+   const d=snapshot.length===2?baseline:distribution(snapshot);
+   draw(d);
+   const stage={2:'Pre-flop',5:'Flop',6:'Turn',7:'River'}[snapshot.length];
+   $('status').textContent=stage+' · '+fmt(d.total)+' possible board'+(d.total===1?'':'s')+' · exact probabilities';
+  }catch(e){$('status').textContent='Unable to calculate: '+e.message}
+ },20);
+}
+function probabilityColor(p){if(p<=0)return '#536679';if(p<0.1)return '#8b5cf6';if(p<0.5)return '#6f6cff';if(p<1.5)return '#4a89ff';if(p<4)return '#2f9bff';if(p<9)return '#1eb7d2';if(p<18)return '#26d3bf';if(p<32)return '#2fd79d';if(p<55)return '#39d38a';return '#57e389'}
+function formatProbability(p){return p===null?'—':p===0?'0%':p<0.00005?'<0.0001%':p<0.01?p.toFixed(4)+'%':p.toFixed(2)+'%';}
+function draw(d){
+ $('results').replaceChildren();
+ const countFor=i=>d?(d.counts[i]+(i===8?d.counts[9]:0)):0;
+ const displayOrder=[8,7,6,5,4,3,2,1,0];
+ if(d)displayOrder.sort((a,b)=>countFor(b)-countFor(a)||b-a);
+ for(const i of displayOrder){
+  const count=countFor(i);
+  const p=d?100*count/d.total:0;
+  const val=formatProbability(d?p:null);
+  const color=probabilityColor(p), row=document.createElement('div');row.className='result';
+  const title=document.createElement('span');title.className='result-title';title.textContent=names[i];
+  const donut=document.createElement('div');donut.className='donut';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
+  function ring(radius,stroke,width){const c=document.createElementNS(svg.namespaceURI,'circle');c.setAttribute('cx','50');c.setAttribute('cy','50');c.setAttribute('r',radius);c.setAttribute('fill','none');c.setAttribute('stroke',stroke);c.setAttribute('stroke-width',width);svg.append(c);return c}
+  const track=ring(40,'var(--chart-track)',12);
+  if(d&&p>0){track.setAttribute('stroke',color);track.setAttribute('stroke-opacity','0.18');const arc=ring(40,color,12);arc.setAttribute('pathLength','100');arc.setAttribute('stroke-dasharray',p+' '+(100-p));arc.setAttribute('transform','rotate(-90 50 50)');ring(48,color,1.75)}
+  const pct=document.createElement('span');pct.className='pct';pct.textContent=val;
+  if(val.length>7)pct.style.fontSize='11px';donut.append(svg,pct);
+  if(d)row.title=fmt(count)+' of '+fmt(d.total)+' boards';row.setAttribute('aria-label',names[i]+': '+val);row.append(donut,title);$('results').append(row);
+ }
+}
+function updateEquity(){
+ const input=$('players'), players=Number(input.value), heading=$('equity');
+ const valid=input.validity.valid && Number.isInteger(players) && players>=1 && players<=8;
+ const prefix='-- Pre-flop ('+players+'X): ';
+ const holes=selected.slice(0,2).sort((a,b)=>a-b);
+ const key=valid&&holes.length===2?holes.join(',')+'|'+players:null;
+ if(key===equityKey&&key!==null)return;
+ equityKey=key;
+ if(equityWorker){equityWorker.terminate();equityWorker=null;}
+ if(equityURL){URL.revokeObjectURL(equityURL);equityURL=null;}
+ heading.textContent=prefix+'—';heading.title='Select two hole cards. Player count includes you.';
+ if(!valid){heading.textContent='-- Pre-flop: enter 1–8 players';return;}
+ if(!key)return;
+ if(players===1){heading.textContent=prefix+'100%';heading.title='Only one player: no opponents to beat; uncontested pot. No simulation needed.';return;}
+ function show(r){heading.textContent=prefix+'≈'+r.equity.toFixed(1)+'%';heading.title='Estimated share of pot at showdown across '+fmt(r.trials)+' random deals. Outright win: '+r.win.toFixed(1)+'%; tied for best: '+r.tie.toFixed(1)+'%. Board cards do not change this pre-flop estimate.';}
+ if(equityCache.has(key)){show(equityCache.get(key));return;}
+ heading.textContent=prefix+'…';heading.title='Simulating random showdown deals';
+ let w;
+ function cleanup(){if(w)w.terminate();if(equityWorker===w){equityWorker=null;if(equityURL){URL.revokeObjectURL(equityURL);equityURL=null;}}}
+ function fail(){cleanup();if(equityKey===key){heading.textContent=prefix+'Unavailable';heading.title='Showdown calculation unavailable. Change player count or reselect hole cards to retry.';}}
+ try{
+  equityURL=URL.createObjectURL(new Blob([$('equity-worker').textContent],{type:'text/javascript'}));
+  w=new Worker(equityURL);equityWorker=w;
+  w.onmessage=e=>{cleanup();if(equityKey!==key)return;const r=e.data;if(r.error||!Number.isFinite(r.equity)){fail();return;}if(equityCache.size>=256)equityCache.delete(equityCache.keys().next().value);equityCache.set(key,r);show(r);};
+  w.onerror=fail;w.postMessage({holes,players});
+ }catch(e){if(equityURL){URL.revokeObjectURL(equityURL);equityURL=null;}fail();}
+}
+$('players').addEventListener('input',updateEquity);
+$('players').addEventListener('change',()=>{const input=$('players'); if(!input.validity.valid){const n=Number(input.value);input.value=String(input.value===''||!Number.isFinite(n)?6:Math.max(1,Math.min(8,Math.round(n))));}updateEquity();});
+$('players').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
+document.addEventListener('keydown',e=>{
+ const t=e.target;
+ if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing)return;
+ const k=e.key.toUpperCase();
+ if(k==='BACKSPACE'){e.preventDefault();if(pendingRank){pendingRank='';setShortcutBar('Selection cleared.');}else if(selected.length){selected.pop();render();}return;}
+ if(k==='ESCAPE'){if(pendingRank){e.preventDefault();pendingRank='';setShortcutBar('Selection cleared.')}return;}
+ if(k==='F'){e.preventDefault();prefs.turbo=!prefs.turbo;applyPrefs();return;}
+ if(k==='N'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();pendingRank='';selected=[];render();return;}
+ if(e.ctrlKey||e.metaKey||e.altKey||selected.length===7)return;
+ const normalized=k==='0'?'T':k;
+ if(pendingRank){
+  if(suitKeys.includes(normalized)){
+   e.preventDefault();
+   const card=cardFromKeys(pendingRank,normalized);
+   if(addCard(card)) return;
+   pendingRank='';
+   setShortcutBar('That card is already in use.');
+   return;
+  }
+  if(isRankKey(normalized)){
+   e.preventDefault();
+   pendingRank=normalized;
+   setShortcutBar();
+   return;
+  }
+ }
+ if(isRankKey(normalized)){
+  e.preventDefault();
+  pendingRank=normalized;
+  setShortcutBar();
+ }
+});
+$('undo').onclick=()=>{pendingRank='';selected.pop();render()};
+$('reset').onclick=()=>{pendingRank='';selected=[];render()};
+render();
+</script></body></html>
